@@ -1,0 +1,7 @@
+.git
+evidence
+**/bin
+**/obj
+*.db
+*.db-shm
+*.db-wal

@@ -1,0 +1,2 @@
+Checked commands: docker, semgrep, gitleaks, trivy, syft, zap.sh.
+Result: all were NOT_FOUND in the execution environment. A-03 through A-08 therefore have no scan result and are not PASS.

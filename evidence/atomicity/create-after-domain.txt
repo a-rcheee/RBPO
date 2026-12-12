@@ -1,0 +1,2 @@
+Command: POST /api/requests with X-Inject-Failure: after-domain, then GET /api/requests/my.
+Observed: HTTP 500; count before=0, after=0, delta=0.

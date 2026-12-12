@@ -1,196 +1,41 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using AccessFlow;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
-using AccessFlow;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite("Data Source=accessflow.db"));
+var jwtKey = builder.Configuration["Jwt:Key"] ?? "local-only-change-me-32-characters-minimum";
+if (jwtKey.Length < 32) throw new InvalidOperationException("Jwt:Key must be at least 32 characters");
+builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite(builder.Configuration.GetConnectionString("AccessFlow") ?? "Data Source=accessflow.db"));
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(c =>
-{
-    c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
-    {
-        Name = "Authorization",
-        Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT",
-        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-        Description = "Вставь JWT-токен (без слова Bearer)"
-    });
-    c.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
-    {
-        {
-            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
-            {
-                Reference = new Microsoft.OpenApi.Models.OpenApiReference
-                {
-                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            new string[] {}
-        }
-    });
-});
-
-var jwtKey = "demo-secret-key-for-ek1-accessflow-please-change-in-prod";
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(o =>
-    {
-        o.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = false,
-            ValidateAudience = false,
-            ValidateLifetime = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
-        };
-    });
+builder.Services.AddSwaggerGen(c => c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme { Name="Authorization", Type=Microsoft.OpenApi.Models.SecuritySchemeType.Http, Scheme="bearer", BearerFormat="JWT", In=Microsoft.OpenApi.Models.ParameterLocation.Header }));
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters { ValidateIssuer=true, ValidIssuer="accessflow", ValidateAudience=true, ValidAudience="accessflow-api", ValidateLifetime=true, ValidateIssuerSigningKey=true, IssuerSigningKey=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)) });
 builder.Services.AddAuthorization();
-
 var app = builder.Build();
-
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();
-    if (!db.Rooms.Any())
-    {
-        db.Rooms.AddRange(
-            new Room { Name = "Лаборатория A", ManagerId = "manager-1", CapacityLimit = 10 },
-            new Room { Name = "Мастерская B", ManagerId = "manager-2", CapacityLimit = 5 }
-        );
-        db.SaveChanges();
-    }
-}
-
-app.UseSwagger();
-app.UseSwaggerUI();
-app.UseAuthentication();
-app.UseAuthorization();
-
-app.MapGet("/api/rooms", async (AppDbContext db) =>
-    await db.Rooms.Select(r => new { r.Id, r.Name, r.CapacityLimit }).ToListAsync());
-
-app.MapPost("/api/requests", async (CreateRequestDto dto, AppDbContext db, ClaimsPrincipal user) =>
-{
-    var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
-    if (userId is null) return Results.Unauthorized();
-
-    if (dto.StartAt >= dto.EndAt)
-        return Results.BadRequest(new { error = "Начало должно быть раньше окончания" });
-    if ((dto.EndAt - dto.StartAt).TotalHours > 4)
-        return Results.BadRequest(new { error = "Длительность не более 4 часов" });
-
-    var room = await db.Rooms.FindAsync(dto.RoomId);
-    if (room is null) return Results.NotFound(new { error = "Помещение не найдено" });
-
-    var req = new AccessRequest
-    {
-        RoomId = dto.RoomId,
-        ApplicantId = userId,
-        StartAt = dto.StartAt,
-        EndAt = dto.EndAt
-    };
-    db.Requests.Add(req);
-    db.AuditLog.Add(new AuditLogEntry
-    {
-        UserId = userId,
-        Action = "CreateRequest",
-        RequestId = req.Id
-    });
-    await db.SaveChangesAsync();
-    return Results.Created($"/api/requests/{req.Id}", new { req.Id, req.Status });
-});
-
-app.MapPost("/api/requests/{id}/approve", async (Guid id, AppDbContext db, ClaimsPrincipal user) =>
-{
-    var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
-    if (userId is null) return Results.Unauthorized();
-
-    var req = await db.Requests.FindAsync(id);
-    if (req is null) return Results.NotFound();
-
-    if (req.Status != "PendingApproval")
-        return Results.Conflict(new { error = "Заявка не в статусе PendingApproval" });
-    if (req.ApplicantId == userId)
-        return Results.StatusCode(403);
-
-    var room = await db.Rooms.FindAsync(req.RoomId);
-    if (room is null || room.ManagerId != userId)
-        return Results.StatusCode(403);
-
-    var overlapping = await db.Requests
-        .Where(r => r.RoomId == req.RoomId
-                    && r.Id != req.Id
-                    && r.Status == "Approved"
-                    && r.StartAt < req.EndAt
-                    && r.EndAt > req.StartAt)
-        .CountAsync();
-    if (overlapping >= room.CapacityLimit)
-        return Results.Conflict(new { error = "Превышен лимит вместимости" });
-
-    req.Status = "Approved";
-    req.ReviewedBy = userId;
-    req.ReviewedAt = DateTime.UtcNow;
-    db.AuditLog.Add(new AuditLogEntry
-    {
-        UserId = userId,
-        Action = "ApproveRequest",
-        RequestId = req.Id
-    });
-    await db.SaveChangesAsync();
-    return Results.Ok(new { req.Id, req.Status });
-});
-
-app.MapPost("/api/access/validate", async (ValidateDto dto, AppDbContext db) =>
-{
-    var req = await db.Requests.FindAsync(dto.RequestId);
-    if (req is null) return Results.Ok(new { result = "Deny", reason = "not_found" });
-
-    var now = DateTime.UtcNow;
-    if (req.Status != "Approved" || now < req.StartAt || now > req.EndAt)
-        return Results.Ok(new { result = "Deny", reason = "status_or_time" });
-
-    req.Status = "Active";
-    db.AuditLog.Add(new AuditLogEntry
-    {
-        UserId = "skud",
-        Action = "AccessGranted",
-        RequestId = req.Id
-    });
-    await db.SaveChangesAsync();
-    return Results.Ok(new { result = "Allow" });
-});
-
-app.MapGet("/api/requests/my", async (AppDbContext db, ClaimsPrincipal user) =>
-{
-    var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
-    if (userId is null) return Results.Unauthorized();
-    return Results.Ok(await db.Requests.Where(r => r.ApplicantId == userId).ToListAsync());
-});
-
-app.MapPost("/api/dev/token", (TokenRequestDto dto) =>
-{
-    var claims = new[]
-    {
-        new Claim(ClaimTypes.NameIdentifier, dto.UserId),
-        new Claim(ClaimTypes.Role, dto.Role)
-    };
-    var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
-    var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-    var token = new System.IdentityModel.Tokens.Jwt.JwtSecurityToken(
-        claims: claims,
-        expires: DateTime.UtcNow.AddHours(8),
-        signingCredentials: creds);
-    return Results.Ok(new { token = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().WriteToken(token) });
-});
-
+using (var scope = app.Services.CreateScope()) { var db=scope.ServiceProvider.GetRequiredService<AppDbContext>(); db.Database.EnsureCreated(); if(!db.Rooms.Any()) { db.Rooms.AddRange(new Room {Name="Лаборатория A",ManagerId="manager-1",CapacityLimit=1},new Room{Name="Мастерская B",ManagerId="manager-2",CapacityLimit=5}); db.SaveChanges(); } }
+app.UseSwagger(); app.UseSwaggerUI(); app.UseAuthentication(); app.UseAuthorization();
+string? UserId(ClaimsPrincipal u) => u.FindFirstValue(ClaimTypes.NameIdentifier);
+var capacityGate = new SemaphoreSlim(1, 1);
+bool Fail(HttpRequest r,string p)=>app.Environment.IsDevelopment()&&r.Headers.TryGetValue("X-Inject-Failure",out var v)&&v==p;
+async Task<IResult> Atomic(AppDbContext db,HttpRequest h){await using var tx=await db.Database.BeginTransactionAsync();try{await db.SaveChangesAsync();if(Fail(h,"after-audit"))throw new Exception("injected failure after audit before commit");await tx.CommitAsync();return Results.Ok();}catch{await tx.RollbackAsync();return Results.Problem("operation rolled back",statusCode:500);}}
+app.MapGet("/api/rooms",async(AppDbContext db)=>await db.Rooms.Select(r=>new{r.Id,r.Name,r.CapacityLimit}).ToListAsync());
+app.MapPost("/api/requests",async(CreateRequestDto d,AppDbContext db,ClaimsPrincipal u,HttpRequest h)=>{var uid=UserId(u);if(uid is null)return Results.Unauthorized();if(d.StartAt>=d.EndAt||(d.EndAt-d.StartAt).TotalHours>4)return Results.BadRequest(new{error="invalid_interval"});var room=await db.Rooms.FindAsync(d.RoomId);if(room is null)return Results.NotFound();if(await db.Requests.CountAsync(x=>x.RoomId==d.RoomId&&(x.Status=="Approved"||x.Status=="Active")&&x.StartAt<d.EndAt&&x.EndAt>d.StartAt)>=room.CapacityLimit)return Results.Conflict(new{error="capacity"});var r=new AccessRequest{RoomId=d.RoomId,ApplicantId=uid,StartAt=d.StartAt,EndAt=d.EndAt};db.Requests.Add(r);db.AuditLog.Add(new AuditLogEntry{UserId=uid,Action="CreateRequest",RequestId=r.Id});await using var tx=await db.Database.BeginTransactionAsync();try{await db.SaveChangesAsync();if(Fail(h,"after-domain"))throw new Exception("injected failure before audit commit");await tx.CommitAsync();return Results.Created($"/api/requests/{r.Id}",new{r.Id,r.Status});}catch{await tx.RollbackAsync();return Results.Problem("operation rolled back",statusCode:500);}}).RequireAuthorization();
+app.MapGet("/api/requests/{id:guid}",async(Guid id,AppDbContext db,ClaimsPrincipal u)=>{var r=await db.Requests.FindAsync(id);if(r is null)return Results.NotFound();var room=await db.Rooms.FindAsync(r.RoomId);if(r.ApplicantId!=UserId(u)&&room?.ManagerId!=UserId(u)&&!u.IsInRole("SecurityOperator"))return Results.Forbid();return Results.Ok(r);}).RequireAuthorization();
+app.MapGet("/api/requests/my",async(AppDbContext db,ClaimsPrincipal u)=>{var uid=UserId(u);return Results.Ok(await db.Requests.Where(r=>r.ApplicantId==uid).ToListAsync());}).RequireAuthorization();
+async Task<IResult> Review(Guid id,string status,string? notes,AppDbContext db,ClaimsPrincipal u,HttpRequest h){var uid=UserId(u);var r=await db.Requests.FindAsync(id);if(uid is null)return Results.Unauthorized();if(r is null)return Results.NotFound();var room=await db.Rooms.FindAsync(r.RoomId);if(room?.ManagerId!=uid||r.ApplicantId==uid)return Results.Forbid();if(r.Status!="PendingApproval")return Results.Conflict();if(status=="Approved"&&await db.Requests.CountAsync(x=>x.Id!=id&&x.RoomId==r.RoomId&&(x.Status=="Approved"||x.Status=="Active")&&x.StartAt<r.EndAt&&x.EndAt>r.StartAt)>=room.CapacityLimit)return Results.Conflict();r.Status=status;r.ReviewedBy=uid;r.ReviewedAt=DateTime.UtcNow;r.ReviewNotes=notes;db.AuditLog.Add(new AuditLogEntry{UserId=uid,Action=status+"Request",RequestId=id});return (await Atomic(db,h)) is Microsoft.AspNetCore.Http.HttpResults.Ok?Results.Ok(new{r.Id,r.Status}):Results.Problem("operation rolled back",statusCode:500);}
+async Task<IResult> LockedReview(Guid id,string status,string? notes,AppDbContext db,ClaimsPrincipal u,HttpRequest h){await capacityGate.WaitAsync();try{return await Review(id,status,notes,db,u,h);}finally{capacityGate.Release();}}
+app.MapPost("/api/requests/{id:guid}/approve",(Guid id,AppDbContext db,ClaimsPrincipal u,HttpRequest h)=>LockedReview(id,"Approved",null,db,u,h)).RequireAuthorization();
+app.MapPost("/api/requests/{id:guid}/reject",(Guid id,ReviewDto d,AppDbContext db,ClaimsPrincipal u,HttpRequest h)=>LockedReview(id,"Rejected",d.Notes,db,u,h)).RequireAuthorization();
+app.MapPatch("/api/requests/{id:guid}",async(Guid id,EditRequestDto d,AppDbContext db,ClaimsPrincipal u)=>{var r=await db.Requests.FindAsync(id);if(r is null)return Results.NotFound();if(r.ApplicantId!=UserId(u)||r.Status!="PendingApproval")return Results.Conflict();if(d.StartAt>=d.EndAt||(d.EndAt-d.StartAt).TotalHours>4)return Results.BadRequest();r.StartAt=d.StartAt;r.EndAt=d.EndAt;r.RoomId=d.RoomId;await db.SaveChangesAsync();return Results.Ok(r);}).RequireAuthorization();
+async Task<IResult> Change(Guid id,string status,AppDbContext db,ClaimsPrincipal u,HttpRequest h){var r=await db.Requests.FindAsync(id);if(r is null)return Results.NotFound();var uid=UserId(u);if(uid!=r.ApplicantId&&!u.IsInRole("SecurityOperator"))return Results.Forbid();if(r.Status is "Cancelled" or "Revoked")return Results.Conflict();r.Status=status;db.AuditLog.Add(new AuditLogEntry{UserId=uid!,Action=status+"Request",RequestId=id});return await Atomic(db,h);}
+app.MapPost("/api/requests/{id:guid}/cancel",(Guid id,AppDbContext db,ClaimsPrincipal u,HttpRequest h)=>Change(id,"Cancelled",db,u,h)).RequireAuthorization();
+app.MapPost("/api/requests/{id:guid}/revoke",(Guid id,AppDbContext db,ClaimsPrincipal u,HttpRequest h)=>Change(id,"Revoked",db,u,h)).RequireAuthorization();
+app.MapPost("/api/access/validate",async(ValidateDto d,AppDbContext db)=>{var r=await db.Requests.FindAsync(d.RequestId);if(r is null||r.Status!="Approved"||DateTime.UtcNow<r.StartAt||DateTime.UtcNow>r.EndAt)return Results.Ok(new{result="Deny"});r.Status="Active";db.AuditLog.Add(new AuditLogEntry{UserId="skud",Action="AccessGranted",RequestId=r.Id});await db.SaveChangesAsync();return Results.Ok(new{result="Allow"});}).RequireAuthorization(new AuthorizeAttribute{Roles="SecurityOperator,ScudService"});
+if(app.Environment.IsDevelopment())app.MapPost("/api/dev/token",(TokenRequestDto d)=>{var c=new[]{new Claim(ClaimTypes.NameIdentifier,d.UserId),new Claim(ClaimTypes.Role,d.Role)};var t=new JwtSecurityToken("accessflow","accessflow-api",c,expires:DateTime.UtcNow.AddHours(1),signingCredentials:new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),SecurityAlgorithms.HmacSha256));return Results.Ok(new{token=new JwtSecurityTokenHandler().WriteToken(t)});});
 app.Run();
-
-record CreateRequestDto(Guid RoomId, DateTime StartAt, DateTime EndAt);
-record ValidateDto(Guid RequestId);
-record TokenRequestDto(string UserId, string Role);
+public partial class Program { }
+record CreateRequestDto(Guid RoomId,DateTime StartAt,DateTime EndAt);record EditRequestDto(Guid RoomId,DateTime StartAt,DateTime EndAt);record ValidateDto(Guid RequestId);record ReviewDto(string? Notes);record TokenRequestDto(string UserId,string Role);

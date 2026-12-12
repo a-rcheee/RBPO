@@ -1,0 +1,1 @@
+The workflow definition was added at .github/workflows/ci.yml, but no GitHub Actions run URL or artifact was available in this local execution. A-09 is NOT EXECUTED.

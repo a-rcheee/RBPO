@@ -1,0 +1,4 @@
+Command: POST /api/requests/{id}/approve with X-Inject-Failure: after-audit, then GET /api/requests/{id} using a fresh HTTP request.
+Observed: HTTP 500; status remained PendingApproval; ReviewedBy remained null.
+Interpretation: the tested transaction rolled back both domain update and audit insert for this failure point.
+Scope limitation: this is a Development-only fault injection and does not prove storage protection against a process with direct SQLite file access.

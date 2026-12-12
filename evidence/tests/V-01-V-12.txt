@@ -1,0 +1,11 @@
+Candidate runtime: http://127.0.0.1:5080, Development, SQLite accessflow.db
+
+Executed primary observations:
+- V-01 partial: applicant self-approve returned 403.
+- V-04 partial: validation of an Approved request was exercised before cancellation in an earlier run; the first run used an interval/seed combination that did not produce a stable allow result and is not promoted to PASS.
+- V-05 partial: manager reading an applicant-owned request returned 403.
+- V-08 partial: owner cancellation endpoint executed; empty 200 response body was observed, followed by Deny on validation in the successful approved-then-cancel flow.
+- V-09 partial: assigned manager approve returned 200 and status Approved.
+- V-12: injected failure after domain/audit work returned 500; independent GET showed PendingApproval and null ReviewedBy. Injected create failure returned 500; /api/requests/my count was 0 before and after (delta 0).
+
+The remaining scenarios are intentionally not marked PASS: no complete reproducible run and raw response set was preserved for V-02, V-03, V-06, V-07, V-10 and V-11.
