@@ -1,8 +1,10 @@
 name: AccessFlow EK3 evidence
 on:
   push:
-    branches: ["**"]
+    branches:
+      - '**'
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 env:
@@ -10,14 +12,16 @@ env:
   IMAGE: accessflow:ek3-${{ github.sha }}
 jobs:
   ek3:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout full history
         uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with:
+          fetch-depth: 0
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
-        with: { dotnet-version: ${{ env.DOTNET_VERSION }} }
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
       - name: A-01 restore and build
         continue-on-error: true
         run: |
@@ -84,6 +88,7 @@ jobs:
         if: always()
         run: |
           docker logs accessflow-ek3 > evidence/dast/accessflow.log 2>&1 || true
+          rm -f evidence/dast/token.json evidence/dast/token.txt
           docker inspect "$IMAGE" > evidence/image/docker-inspect.json 2>&1 || true
           git rev-parse HEAD > evidence/ci/commit.txt
           printf 'image=%s\nrunner=%s\n' "$IMAGE" "${RUNNER_OS}" > evidence/ci/metadata.txt
