@@ -10,7 +10,7 @@ A-03–A-08 и A-09 в этой исторической записи ещё н�
 
 ## Фактический CI-прогон кандидата (2026-12-13)
 
-Проверенный кандидат: commit `82ca8697e5558e1fe437dadf331d045076b70022`, ветка `ek3-preparation`. Полный run: [GitHub Actions run 6](https://github.com/a-rcheee/RBPO/actions/runs/49044840120). Все шаги A-01–A-09 и evidence gate завершились успешно. Первичный artifact: [accessflow-ek3-evidence-82ca8697e5558e1fe437dadf331d045076b70022](https://github.com/a-rcheee/RBPO/actions/runs/49044840120/artifacts/16646273280), digest `sha256:7eabf768191f27756988ced64d58ce26972381c6a5db2ed0756cdfec72f090d3`.
+Проверенный кандидат: commit `ec1344cc9f36be1a272a5db7b2d67fc8dbe0e14b`, ветка `ek3-preparation`. Полный [GitHub Actions run 7](https://github.com/a-rcheee/RBPO/actions/runs/49045616187). Все шаги A-01–A-09 и evidence gate завершились успешно. Первичный artifact: [accessflow-ek3-evidence-ec1344cc9f36be1a272a5db7b2d67fc8dbe0e14b](https://github.com/a-rcheee/RBPO/actions/runs/49045616187/artifacts/16647087602), digest `sha256:d968e53a8037cd4482d9f3a2cc769ca67f2b61e27add07db40280d555a5bdf27`.
 
 Фактически выполнено: A-01 restore/build — PASS; A-02 — 12/12 тестов PASS, 0 failed, 0 skipped; A-03 Semgrep — 0 findings; A-04 Gitleaks по полной истории — 0 findings; A-05 NuGet SCA — exit 0; A-06 Docker build — exit 0, Trivy — exit 0 (в отчёте 272 CVE: 1 CRITICAL, 26 HIGH, 124 MEDIUM, 107 LOW, 16 UNKNOWN); A-07 ZAP — сохранены HTML/JSON, exit 2, 3 WARN-NEW и 0 FAIL-NEW; A-08 Syft — exit 0, SBOM содержит 425 компонентов; A-09 — все результаты опубликованы artifact. V-01–V-12 и оба отказа V-12 подтверждены TRX и независимым чтением SQLite в тестах. Предыдущий текст выше сохранён как историческое состояние до CI и не является итоговым статусом.
 

@@ -4,7 +4,7 @@
 
 ### Итог run 6
 
-Проверен commit `82ca8697e5558e1fe437dadf331d045076b70022` в [GitHub Actions run 6](https://github.com/a-rcheee/RBPO/actions/runs/49044840120). `dotnet test` обнаружил и выполнил 12 xUnit-тестов V-01–V-12: **12 passed, 0 failed, 0 skipped**. A-02 сохранил `tests/ek3.trx`; все первичные результаты A-01–A-09 находятся в [artifact run 6](https://github.com/a-rcheee/RBPO/actions/runs/49044840120/artifacts/16646273280).
+Проверен commit `ec1344cc9f36be1a272a5db7b2d67fc8dbe0e14b` в [GitHub Actions run 7](https://github.com/a-rcheee/RBPO/actions/runs/49045616187). `dotnet test` обнаружил и выполнил 12 xUnit-тестов V-01–V-12: **12 passed, 0 failed, 0 skipped**. A-02 сохранил `tests/ek3.trx`; все первичные результаты A-01–A-09 находятся в [artifact run 7](https://github.com/a-rcheee/RBPO/actions/runs/49045616187/artifacts/16647087602).
 
 V-01 отдельно проверяет заявителя и чужого куратора (оба 403); V-02 отдельно проверяет самосогласование (403). V-05 проверяет назначенного куратора своего помещения и куратора чужого помещения. V-12 выполняет оба отказа (`after-domain` и `after-audit`) и после каждого использует независимое соединение SQLite для проверки отсутствия частичного состояния/изменения аудита. V-07 покрывает конкурентное approve и квоту в одном прогоне; серия из 20 межпроцессных прогонов не выполнялась.
 
