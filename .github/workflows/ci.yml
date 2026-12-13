@@ -42,12 +42,16 @@ jobs:
         continue-on-error: true
         run: |
           set +e
+          pulled=1; for attempt in 1 2 3; do docker pull semgrep/semgrep:1.99.0 && pulled=0 && break || sleep 5; done
+          if [ "$pulled" -ne 0 ]; then echo 125 > evidence/sast/exit-code.txt; echo 'semgrep image pull failed' > evidence/sast/pull-error.txt; exit 0; fi
           docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.99.0 semgrep scan --config p/csharp --json --output /src/evidence/sast/semgrep.json AccessFlow
           rc=$?; echo "semgrep_exit=$rc" | tee evidence/sast/exit-code.txt; test "$rc" -le 1
       - name: A-04 Gitleaks full history
         continue-on-error: true
         run: |
           set +e
+          pulled=1; for attempt in 1 2 3; do docker pull zricethezav/gitleaks:v8.18.4 && pulled=0 && break || sleep 5; done
+          if [ "$pulled" -ne 0 ]; then echo 125 > evidence/secrets/exit-code.txt; echo 'gitleaks image pull failed' > evidence/secrets/pull-error.txt; exit 0; fi
           docker run --rm -v "$PWD:/repo" -w /repo zricethezav/gitleaks:v8.18.4 detect --source . --log-opts="--all" --redact --report-format json --report-path /repo/evidence/secrets/gitleaks.json
           rc=$?; echo "gitleaks_exit=$rc" | tee evidence/secrets/exit-code.txt; test "$rc" -le 1
       - name: A-05 NuGet SCA
