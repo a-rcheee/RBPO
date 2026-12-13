@@ -1,0 +1,19 @@
+AccessFlow EK3 factual CI record
+Date: 2026-12-13 (GitHub Actions timestamps are UTC)
+Candidate commit: 82ca8697e5558e1fe437dadf331d045076b70022
+Branch: ek3-preparation
+Run: https://github.com/a-rcheee/RBPO/actions/runs/49044840120
+Artifact: https://github.com/a-rcheee/RBPO/actions/runs/49044840120/artifacts/16646273280
+Artifact digest: sha256:7eabf768191f27756988ced64d58ce26972381c6a5db2ed0756cdfec72f090d3
+
+A-01 restore=0 build=0
+A-02 dotnet test: Passed 12, Failed 0, Skipped 0, Total 12
+A-03 Semgrep p/csharp: exit 0, 0 findings
+A-04 Gitleaks full history: exit 0, 0 findings
+A-05 NuGet direct/transitive SCA: exit 0
+A-06 Docker build=0; Trivy=0; 272 CVE (1 CRITICAL, 26 HIGH, 124 MEDIUM, 107 LOW, 16 UNKNOWN)
+A-07 ZAP: exit 2; 0 FAIL-NEW, 3 WARN-NEW; zap.html and zap.json uploaded
+A-08 Syft: exit 0; CycloneDX SBOM, 425 components
+A-09 artifact upload and evidence gate: success
+
+This file is a pointer/summary. The artifact above is the primary evidence and contains the TRX, scanner JSON/HTML, exit-code files, container metadata and logs.
