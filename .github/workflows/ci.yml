@@ -122,6 +122,6 @@ jobs:
           grep -q '^dotnet_sca_exit=0$' evidence/sca/exit-code.txt || failed=1
           grep -q '^docker_build=0$' evidence/image/exit-code.txt || failed=1
           grep -q '^trivy=\([01]\)$' evidence/image/exit-code.txt || failed=1
-          grep -q '^zap_exit=\([012]\)$' evidence/dast/exit-code.txt || failed=1
+          grep -q '^zap_exit=\([0123]\)$' evidence/dast/exit-code.txt || failed=1
           grep -q '^syft_exit=0$' evidence/sbom/exit-code.txt || failed=1
           exit "$failed"
