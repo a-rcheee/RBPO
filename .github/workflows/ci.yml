@@ -80,7 +80,7 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          docker run --rm --network host -v "$PWD:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py -t http://127.0.0.1:8080/swagger/v1/swagger.json -f openapi -r /zap/wrk/evidence/dast/zap.html -J /zap/wrk/evidence/dast/zap.json -z "-config replacer.full_list(0).description=Bearer -config replacer.full_list(0).enabled=true -config replacer.full_list(0).matchtype=REQ_HEADER -config replacer.full_list(0).matchstr=Authorization -config replacer.full_list(0).replacement=Bearer $(cat evidence/dast/token.txt)"
+            docker run --rm --user 0:0 --network host -v "$PWD:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py -t http://127.0.0.1:8080/swagger/v1/swagger.json -f openapi -r /zap/wrk/evidence/dast/zap.html -J /zap/wrk/evidence/dast/zap.json -z "-config replacer.full_list(0).description=Bearer -config replacer.full_list(0).enabled=true -config replacer.full_list(0).matchtype=REQ_HEADER -config replacer.full_list(0).matchstr=Authorization -config replacer.full_list(0).replacement=Bearer $(cat evidence/dast/token.txt)"
             rc=$?; echo "zap_exit=$rc" | tee evidence/dast/exit-code.txt; test "$rc" -le 3
       - name: A-08 SBOM for the scanned image
         continue-on-error: true
