@@ -1,0 +1,3 @@
+[allowlist]
+description = "Docker image references in EK3 evidence are identifiers, not credentials"
+regexes = ['accessflow:ek3-[0-9a-f]{40}']

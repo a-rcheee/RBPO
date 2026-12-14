@@ -9,7 +9,7 @@ permissions:
   contents: read
 env:
   DOTNET_VERSION: "8.0.x"
-  IMAGE: accessflow:ek3-${{ github.sha }}
+  IMAGE: accessflow:ek3-run-${{ github.run_id }}
   DOTNET_CLI_UI_LANGUAGE: en
 jobs:
   ek3:
