@@ -2,6 +2,10 @@
 
 ## Фактический прогон
 
+### Последнее подтверждение текущей ветки: run 11
+
+Документационный commit `cad5e19f722450c322ce0b6e6a7ea095a97c69bf` проверен в [run 11](https://github.com/a-rcheee/RBPO/actions/runs/49386042930), artifact `16807391431`, digest `sha256:b038b8b62e73bf59fae2d869803bdc1084ad24ed38d5132baa20e45e7a180e7f`. Все шаги A-01–A-09 и evidence gate успешны; 12/12 тестов и 20/20 повторов квоты прошли. Image digest run 11: `sha256:256fe623b802ec8a7e9e260b0945df0e721ee36d2daaba4c8c3afadf17391d65`. Run 10 ниже — последняя кодовая проверка перед документационным commit; run 11 подтверждает текущую ветку.
+
 ### Актуальный финальный CI run 10
 
 Проверенный кандидат: commit `ba2cc4be6c5710f996a027ea16884091d995f4c1`, [GitHub Actions run 10](https://github.com/a-rcheee/RBPO/actions/runs/49383995778), artifact [16806895589](https://github.com/a-rcheee/RBPO/actions/runs/49383995778/artifacts/16806895589), digest `sha256:23ca36d7def88134a19cfd360d714c559f7382d20df2e3226170de8fb74865b7`. `dotnet test` обнаружил и выполнил 12 тестов V-01–V-12: **12 passed, 0 failed, 0 skipped**; серия V-07 — **20/20 passed**, `failures=0`. A-01–A-09 и evidence gate завершились успешно.

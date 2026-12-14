@@ -2,6 +2,10 @@
 
 ## Фактический триаж кандидата
 
+### Последнее подтверждение текущей ветки: run 11
+
+Run 11 (`49386042930`, commit `cad5e19f722450c322ce0b6e6a7ea095a97c69bf`, artifact `16807391431`, digest `sha256:b038b8b62e73bf59fae2d869803bdc1084ad24ed38d5132baa20e45e7a180e7f`) повторно подтвердил все exit-коды A-01–A-09, 12/12 V-тестов, 20/20 повторов, Gitleaks 0 и те же Trivy/ZAP результаты; image digest `sha256:256fe623b802ec8a7e9e260b0945df0e721ee36d2daaba4c8c3afadf17391d65`. Run 10 остаётся кодовой проверкой исправления, run 11 — последним подтверждённым состоянием ветки.
+
 ### Обновление по историческому CI run 8
 
 Для baseline commit `539803c640eb27691a1ba6b4625e7388e74080ac` все V-01–V-12 реально выполнены: 12 passed. A-01–A-09 прошли evidence gate; этот исторический artifact опубликован в [run 8](https://github.com/a-rcheee/RBPO/actions/runs/49045967065) и [artifact](https://github.com/a-rcheee/RBPO/actions/runs/49045967065/artifacts/16647301430). Актуальное состояние после исправлений зафиксировано в run 10 ниже: F-03/F-09 подтверждены межпроцессным результатом `200+409` и серией 20/20; F-05 остаётся открытой: тесты подтверждают API-атомарность, но не ролевую защиту файла SQLite. F-10 снижена: `/api/access/validate` ограничен ролями `SecurityOperator`/`ScudService`, однако отдельный внешний service identity/issuer не проверялся.

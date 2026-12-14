@@ -2,6 +2,10 @@
 
 ## Фактическое решение кандидата
 
+### Последнее подтверждение текущей ветки: run 11
+
+Текущий commit `cad5e19f722450c322ce0b6e6a7ea095a97c69bf` успешно проверен в [run 11](https://github.com/a-rcheee/RBPO/actions/runs/49386042930), artifact `16807391431`, digest `sha256:b038b8b62e73bf59fae2d869803bdc1084ad24ed38d5132baa20e45e7a180e7f`. Image digest: `sha256:256fe623b802ec8a7e9e260b0945df0e721ee36d2daaba4c8c3afadf17391d65`. Это документационный повтор того же application state; решение об отказе от выпуска и человеческие блокеры не изменились.
+
 ### Актуальный финальный CI-кандидат run 10
 
 Проверен commit `ba2cc4be6c5710f996a027ea16884091d995f4c1` в [GitHub Actions run 10](https://github.com/a-rcheee/RBPO/actions/runs/49383995778). Artifact [16806895589](https://github.com/a-rcheee/RBPO/actions/runs/49383995778/artifacts/16806895589), digest `sha256:23ca36d7def88134a19cfd360d714c559f7382d20df2e3226170de8fb74865b7`; image ID/digest `sha256:52956942cbb57276bd3c43493bc4bccd83737a97b0e50f8823e97f1a85613230`; tag `accessflow:ek3-run-49383995778`.
