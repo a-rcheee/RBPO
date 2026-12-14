@@ -1,0 +1,20 @@
+AccessFlow EK3 baseline CI record (historical before post-baseline fixes)
+Candidate commit: 539803c640eb27691a1ba6b4625e7388e74080ac
+Branch: ek3-preparation
+Run: https://github.com/a-rcheee/RBPO/actions/runs/49045967065
+Artifact: https://github.com/a-rcheee/RBPO/actions/runs/49045967065/artifacts/16647301430
+Artifact digest: sha256:5fd075259a693b058d29b74979cfc658d056787908908b81b781c74af6b02d5c
+Image tag: accessflow:ek3-539803c640eb27691a1ba6b4625e7388e74080ac
+Image ID: sha256:f05346c9a3fafed6817535dd4a9e5aa360d3c3a6badbdc9bd0e8ec9af745e6a5
+
+A-01 restore=0 build=0
+A-02 dotnet test: Passed 12, Failed 0, Skipped 0, Total 12
+A-03 Semgrep p/csharp: exit 0, 0 findings
+A-04 Gitleaks full history: exit 0, 0 findings
+A-05 NuGet direct/transitive SCA: exit 0
+A-06 Docker build=0; Trivy=0; 272 CVE (1 CRITICAL, 26 HIGH, 124 MEDIUM, 107 LOW, 16 UNKNOWN)
+A-07 ZAP: exit 2; 0 FAIL-NEW, 3 WARN-NEW; zap.html and zap.json uploaded
+A-08 Syft: exit 0; CycloneDX SBOM, 425 components
+A-09 artifact upload and evidence gate: success
+
+Post-baseline findings: process-local quota gate was disproved by two-process 200+200 study; this record is not evidence of the later fix.

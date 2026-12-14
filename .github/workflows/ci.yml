@@ -10,6 +10,7 @@ permissions:
 env:
   DOTNET_VERSION: "8.0.x"
   IMAGE: accessflow:ek3-${{ github.sha }}
+  DOTNET_CLI_UI_LANGUAGE: en
 jobs:
   ek3:
     runs-on: ubuntu-latest
@@ -38,6 +39,22 @@ jobs:
           set +e
           dotnet test AccessFlow.Tests/AccessFlow.Tests.csproj --no-restore --configuration Release --logger "trx;LogFileName=ek3.trx" --results-directory evidence/tests
           rc=$?; echo "dotnet_test_exit=$rc" | tee evidence/tests/exit-code.txt; test "$rc" -eq 0
+      - name: A-02b additional 20-run quota study
+        continue-on-error: true
+        run: |
+          set +e
+          mkdir -p evidence/concurrency/ci-runs
+          failures=0
+          for i in $(seq 1 20); do
+            dotnet test AccessFlow.Tests/AccessFlow.Tests.csproj --no-restore --configuration Release --filter "FullyQualifiedName~AccessFlowScenarios.V07" --logger "console;verbosity=minimal" > "evidence/concurrency/ci-runs/run-$i.txt" 2>&1
+            rc=$?
+            passed=0
+            grep -Eq 'Passed: +1|Пройдено: +1' "evidence/concurrency/ci-runs/run-$i.txt" && passed=1
+            printf 'run=%s exit=%s passed=%s\n' "$i" "$rc" "$passed" >> evidence/concurrency/ci-series-20.txt
+            if [ "$rc" -ne 0 ] || [ "$passed" -ne 1 ]; then failures=$((failures+1)); fi
+          done
+          echo "failures=$failures" >> evidence/concurrency/ci-series-20.txt
+          test "$failures" -eq 0
       - name: A-03 Semgrep C# SAST
         continue-on-error: true
         run: |
@@ -117,6 +134,7 @@ jobs:
           grep -q '^restore=0$' evidence/build/exit-code.txt || failed=1
           grep -q '^build=0$' evidence/build/exit-code.txt || failed=1
           grep -q '^dotnet_test_exit=0$' evidence/tests/exit-code.txt || failed=1
+          grep -q '^failures=0$' evidence/concurrency/ci-series-20.txt || failed=1
           grep -q '^semgrep_exit=\([01]\)$' evidence/sast/exit-code.txt || failed=1
           grep -q '^gitleaks_exit=\([01]\)$' evidence/secrets/exit-code.txt || failed=1
           grep -q '^dotnet_sca_exit=0$' evidence/sca/exit-code.txt || failed=1

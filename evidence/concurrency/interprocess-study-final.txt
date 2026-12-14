@@ -1,0 +1,28 @@
+﻿interprocess study after BEGIN IMMEDIATE fix
+two independent AccessFlow processes, one shared SQLite DB
+schema initialization serialized before process2
+db=
+C:\Users\79655\AppData\Local\Temp\accessflow-ipc-fixed-562a6645c1f14983997d37dfcfd7bbe2.db
+process1=
+14872
+ port=
+8111
+process2=
+18912
+ port=
+8112
+request1=
+8162ec34-ec7a-4dea-b054-f8b8cbc45bc7
+ applicant=ipc-a
+request2=
+01dcb828-033b-458a-8954-f735291b603e
+ applicant=ipc-b
+approve1 status=
+200
+ body=
+{"id":"8162ec34-ec7a-4dea-b054-f8b8cbc45bc7","status":"Approved"}
+approve2 status=
+409
+ body=
+
+expected one 200 and one 409; actual statuses recorded above

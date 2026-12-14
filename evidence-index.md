@@ -10,9 +10,11 @@ A-03–A-08 и A-09 в этой исторической записи ещё н�
 
 ## Фактический CI-прогон кандидата (2026-12-13)
 
-Проверенный кандидат: commit `ec1344cc9f36be1a272a5db7b2d67fc8dbe0e14b`, ветка `ek3-preparation`. Полный [GitHub Actions run 7](https://github.com/a-rcheee/RBPO/actions/runs/49045616187). Все шаги A-01–A-09 и evidence gate завершились успешно. Первичный artifact: [accessflow-ek3-evidence-ec1344cc9f36be1a272a5db7b2d67fc8dbe0e14b](https://github.com/a-rcheee/RBPO/actions/runs/49045616187/artifacts/16647087602), digest `sha256:d968e53a8037cd4482d9f3a2cc769ca67f2b61e27add07db40280d555a5bdf27`.
+Актуальный baseline-кандидат: commit `539803c640eb27691a1ba6b4625e7388e74080ac`, ветка `ek3-preparation`. Полный [GitHub Actions run 8](https://github.com/a-rcheee/RBPO/actions/runs/49045967065). Все шаги A-01–A-09 и evidence gate завершились успешно. Первичный artifact: [accessflow-ek3-evidence-539803c640eb27691a1ba6b4625e7388e74080ac](https://github.com/a-rcheee/RBPO/actions/runs/49045967065/artifacts/16647301430), digest `sha256:5fd075259a693b058d29b74979cfc658d056787908908b81b781c74af6b02d5c`.
 
-Фактически выполнено: A-01 restore/build — PASS; A-02 — 12/12 тестов PASS, 0 failed, 0 skipped; A-03 Semgrep — 0 findings; A-04 Gitleaks по полной истории — 0 findings; A-05 NuGet SCA — exit 0; A-06 Docker build — exit 0, Trivy — exit 0 (в отчёте 272 CVE: 1 CRITICAL, 26 HIGH, 124 MEDIUM, 107 LOW, 16 UNKNOWN); A-07 ZAP — сохранены HTML/JSON, exit 2, 3 WARN-NEW и 0 FAIL-NEW; A-08 Syft — exit 0, SBOM содержит 425 компонентов; A-09 — все результаты опубликованы artifact. V-01–V-12 и оба отказа V-12 подтверждены TRX и независимым чтением SQLite в тестах. Предыдущий текст выше сохранён как историческое состояние до CI и не является итоговым статусом.
+Фактически выполнено: A-01 restore/build — PASS; A-02 — 12/12 тестов PASS, 0 failed, 0 skipped; A-03 Semgrep — 0 findings; A-04 Gitleaks по полной истории — 0 findings; A-05 NuGet SCA — exit 0; A-06 Docker build — exit 0, Trivy — exit 0 (в отчёте 272 CVE: 1 CRITICAL, 26 HIGH, 124 MEDIUM, 107 LOW, 16 UNKNOWN); A-07 ZAP — сохранены HTML/JSON, exit 2, 3 WARN-NEW и 0 FAIL-NEW; A-08 Syft — exit 0, SBOM содержит 425 компонентов; A-09 — все результаты опубликованы artifact. V-01–V-12 и оба отказа V-12 подтверждены TRX и независимым чтением SQLite в тестах. Run 8 — baseline; после него выполнена отдельная межпроцессная проверка и внесены исправления, для которых нужен новый CI.
+
+Конфигурация baseline: GitHub-hosted `ubuntu-latest`, .NET SDK `8.0.x`, Docker image `mcr.microsoft.com/dotnet/aspnet:8.0` (в образе .NET/ASP.NET `8.0.34`, Debian `12.15`, non-root UID `1654`), Semgrep `1.99.0` с `p/csharp`, Gitleaks `v8.18.4`, Trivy `0.56.2`, ZAP `stable`, Syft `v1.18.1`. ZAP запускался на собственном Development контейнере с bearer JWT через replacer; токен удалялся до upload.
 
 ## Свидетельства приоритетных свойств
 
@@ -47,4 +49,4 @@ A-03–A-08 и A-09 в этой исторической записи ещё н�
 | A-08 | SBOM | Syft, CycloneDX JSON | Тот же контейнерный образ | `evidence/sbom/` | PASS, 425 components |
 | A-09 | CI | CI репозитория | A-01–A-08, публикация artifact | URL прогона и артефакт | PASS; run 6/artifact 16646273280 |
 
-Инструменты предложены для реализации задания; их использование командой не установлено. Пути — места для будущих артефактов, а не существующие ссылки. После запуска добавить действительные ссылки, точные версии инструментов, настройки и интерпретацию значимых результатов в [реестр](findings-register.md). Свидетельства другого commit применимы лишь после анализа diff и повторной проверки затронутого свойства.
+Исторический текст о планируемых инструментах сохранён только для происхождения исходного документа; фактическое использование и версии зафиксированы в artifact run 8 и в [реестре](findings-register.md). Свидетельства другого commit применимы лишь после анализа diff и повторной проверки затронутого свойства.

@@ -2,17 +2,17 @@
 
 ## Фактический прогон
 
-### Итог run 6
+### Историческое baseline-свидетельство run 8
 
-Проверен commit `ec1344cc9f36be1a272a5db7b2d67fc8dbe0e14b` в [GitHub Actions run 7](https://github.com/a-rcheee/RBPO/actions/runs/49045616187). `dotnet test` обнаружил и выполнил 12 xUnit-тестов V-01–V-12: **12 passed, 0 failed, 0 skipped**. A-02 сохранил `tests/ek3.trx`; все первичные результаты A-01–A-09 находятся в [artifact run 7](https://github.com/a-rcheee/RBPO/actions/runs/49045616187/artifacts/16647087602).
+Baseline commit `539803c640eb27691a1ba6b4625e7388e74080ac` проверен в [GitHub Actions run 8](https://github.com/a-rcheee/RBPO/actions/runs/49045967065). `dotnet test` обнаружил и выполнил 12 xUnit-тестов V-01–V-12: **12 passed, 0 failed, 0 skipped**. A-02 сохранил `tests/ek3.trx`; все первичные baseline-результаты A-01–A-09 находятся в [artifact 16647301430](https://github.com/a-rcheee/RBPO/actions/runs/49045967065/artifacts/16647301430).
 
 V-01 отдельно проверяет заявителя и чужого куратора (оба 403); V-02 отдельно проверяет самосогласование (403). V-05 проверяет назначенного куратора своего помещения и куратора чужого помещения. V-12 выполняет оба отказа (`after-domain` и `after-audit`) и после каждого использует независимое соединение SQLite для проверки отсутствия частичного состояния/изменения аудита. V-07 покрывает конкурентное approve и квоту в одном прогоне; серия из 20 межпроцессных прогонов не выполнялась.
 
-ZAP действительно сохранил `dast/zap.html` и `dast/zap.json`; результат: 0 FAIL-NEW, 3 WARN-NEW (Content-Type, X-Content-Type-Options, Cross-Origin-Resource-Policy), exit 2. Trivy сохранил JSON по тому же образу, что собирался в A-06; SBOM Syft — CycloneDX JSON по тому же образу.
+ZAP действительно сохранил `dast/zap.html` и `dast/zap.json`; результат: 0 FAIL-NEW, 3 WARN-NEW (Content-Type, X-Content-Type-Options, Cross-Origin-Resource-Policy), exit 2. Trivy сохранил JSON по тому же образу, что собирался в A-06; SBOM Syft — CycloneDX JSON по тому же образу. После baseline выполнены 20/20 повторов V-07 и отдельный межпроцессный контрпример `200+200`; после исправления SQLite `BEGIN IMMEDIATE` повтор дал `200+409`. Эти новые результаты пока локальные и требуют финального CI.
 
-См. `evidence/tests/V-01-V-12.txt` и TRX в artifact run 6. Статусы неисполненных сценариев не заменены ожидаемыми результатами. Дополнительное исследование отказа после аудита и до COMMIT выполнено с Development-only инъекцией; результат сохранён в `evidence/atomicity/after-audit-before-commit.txt`. Контрольный отказ создания после доменных изменений сохранён в `evidence/atomicity/create-after-domain.txt`.
+См. `evidence/tests/V-01-V-12.txt` и TRX в artifact run 8. Статусы неисполненных сценариев не заменены ожидаемыми результатами. Дополнительное исследование отказа после аудита и до COMMIT выполнено с Development-only инъекцией; результат сохранён в `evidence/atomicity/after-audit-before-commit.txt`. Контрольный отказ создания после доменных изменений сохранён в `evidence/atomicity/create-after-domain.txt`.
 
-Ниже сохранена исходная спецификация сценариев сокомандника; фактическая реализация находится в `AccessFlow.Tests/AccessFlowScenarios.cs`, а результат — в TRX run 6. Использованы xUnit + ASP.NET Core WebApplicationFactory и отдельная временная SQLite; V-12 читает состояние независимым соединением. JWT тестовых субъектов создаются только в Development-тестовом стенде и не публикуются.
+Ниже сохранена исходная спецификация сценариев сокомандника; фактическая реализация находится в `AccessFlow.Tests/AccessFlowScenarios.cs`, а baseline-результат — в TRX run 8. Использованы xUnit + ASP.NET Core WebApplicationFactory и отдельная временная SQLite; V-12 читает состояние независимым соединением. JWT тестовых субъектов создаются только в Development-тестовом стенде и не публикуются.
 
 | ID | Подготовка и действия | Оракул |
 | --- | --- | --- |

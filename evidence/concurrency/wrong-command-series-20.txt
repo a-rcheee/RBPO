@@ -1,0 +1,4 @@
+Failed attempt preserved for honest traceability.
+Command used the non-existent project path AccessFlow.Tests/AccessFlowScenarios.csproj.
+Runs 1..20: exit=1, no test execution.
+This is an execution/setup failure, not evidence about the quota property, and is excluded from the 20/20 successful series.

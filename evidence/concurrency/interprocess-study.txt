@@ -1,0 +1,25 @@
+﻿interprocess study: two independent AccessFlow processes, one shared SQLite DB
+schema initialization serialized before process2
+db=
+C:\Users\79655\AppData\Local\Temp\accessflow-ipc-d072508302f04b379720b2fba356e4bc.db
+process1=
+33404
+ port=8091
+process2=
+12728
+ port=8092
+request1=
+d07d803e-5cc4-4b7b-932f-3a1866c42293
+ applicant=ipc-a
+request2=
+984e8567-e741-443c-a168-890db289406d
+ applicant=ipc-b
+approve1 status=
+200
+ body=
+{"id":"d07d803e-5cc4-4b7b-932f-3a1866c42293","status":"Approved"}
+approve2 status=
+200
+ body=
+{"id":"984e8567-e741-443c-a168-890db289406d","status":"Approved"}
+expected one 200 and one 409; this is the direct observed result

@@ -1,0 +1,6 @@
+interprocess study before fix
+two independent AccessFlow processes, one shared SQLite DB
+observed approve1 status=200
+observed approve2 status=200
+expected one 200 and one 409
+conclusion: process-local SemaphoreSlim did not protect the cross-process quota invariant
